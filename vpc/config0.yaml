@@ -13,7 +13,7 @@ labels:
 
 # Explicit selectors section — named selector definitions live under this key
 # (see resource-record-contract.md). vpc_vars matches the vpc resource record
-# written by the `vpc` stack below; the nat stack reads vpc_id/public_subnet_ids/
+# written by the `vpc` workflow below; the nat workflow reads vpc_id/public_subnet_ids/
 # private_route_table_id off it. filter.resource_type narrows away the separate
 # security_group record that carries the same labels.
 selectors:
@@ -27,12 +27,12 @@ selectors:
         area: network
         cloud: aws
 
-stacks:
+workflows:
   vpc:
-    stack: williaumwu:::config0-e2e-authoring::aws_simple_vpc
-    # explicit per-stack label references — each stack names the label groups
+    workflow: williaumwu:::config0-e2e-authoring::aws_simple_vpc
+    # explicit per-workflow label references — each workflow names the label groups
     # it wants (work order WO-1: the platform must honor this instead of
-    # auto-stamping every run_definition label group onto every stack)
+    # auto-stamping every run_definition label group onto every workflow)
     labels:
       - general
       - infrastructure
@@ -51,10 +51,10 @@ stacks:
             - cloud_tags_hash
 
   nat:
-    stack: config0-hub:::aws_networking::aws_nat_inst_vpc
-    # explicit stack-level dependency (config0.yaml `dependencies:` key) — the
-    # nat stack's selectors read the vpc resource record, so it must run after
-    # the vpc stack writes back in this same run.
+    workflow: config0-hub:::aws_networking::aws_nat_inst_vpc
+    # explicit workflow-level dependency (config0.yaml `dependencies:` key) — the
+    # nat workflow's selectors read the vpc resource record, so it must run after
+    # the vpc workflow writes back in this same run.
     dependencies:
       - vpc
     labels:
